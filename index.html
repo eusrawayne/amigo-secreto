@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Amigo Secreto</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            padding: 40px;
+            max-width: 500px;
+            width: 100%;
+            text-align: center;
+            animation: fadeIn 0.8s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 30px;
+            font-size: 2.5em;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .input-section {
+            margin-bottom: 30px;
+        }
+
+        input[type="text"] {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            font-size: 16px;
+            margin-bottom: 15px;
+            transition: all 0.3s ease;
+            outline: none;
+        }
+
+        input[type="text"]:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+            transform: translateY(-2px);
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 25px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin: 5px;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn:active {
+            transform: translateY(-1px);
+        }
+
+        .btn-sortear {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            box-shadow: 0 4px 15px rgba(245, 87, 108, 0.3);
+        }
+
+        .btn-sortear:hover {
+            box-shadow: 0 6px 20px rgba(245, 87, 108, 0.4);
+        }
+
+        .lista-amigos {
+            text-align: left;
+            margin: 30px 0;
+            min-height: 100px;
+        }
+
+        .lista-amigos h3 {
+            color: #333;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        #listaAmigos {
+            list-style: none;
+            max-height: 200px;
+            overflow-y: auto;
+            border: 2px solid #f0f0f0;
+            border-radius: 10px;
+            padding: 15px;
+            background: #fafafa;
+        }
+
+        #listaAmigos li {
+            padding: 10px 15px;
+            margin: 5px 0;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+            border-left: 4px solid #667eea;
+            animation: slideIn 0.3s ease-out;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .btn-remove {
+            background: #ff6b6b;
+            color: white;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 15px;
+            cursor: pointer;
+            font-size: 12px;
+            transition: all 0.3s ease;
+        }
+
+        .btn-remove:hover {
+            background: #ff5252;
+            transform: scale(1.1);
+        }
+
+        .resultado {
+            margin-top: 30px;
+            padding: 20px;
+            border-radius: 15px;
+            background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);
+            border: 2px solid #d1ecf1;
+            min-height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        #resultado {
+            font-size: 18px;
+            font-weight: bold;
+            color: #155724;
+            text-align: center;
+        }
+
+        .empty-state {
+            color: #666;
+            font-style: italic;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .contador {
+            background: #667eea;
+            color: white;
+            border-radius: 20px;
+            padding: 5px 12px;
+            font-size: 12px;
+            font-weight: bold;
+            margin-left: 10px;
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                padding: 20px;
+            }
+
+            h1 {
+                font-size: 2em;
+            }
+
+            .btn {
+                width: 100%;
+                margin: 5px 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎁 Amigo Secreto</h1>
+        
+        <div class="input-section">
+            <input 
+                type="text" 
+                id="nomeAmigo" 
+                placeholder="Digite o nome do seu amigo..." 
+                maxlength="50"
+            >
+            <button class="btn" onclick="adicionarAmigo()">
+                ➕ Adicionar Amigo
+            </button>
+        </div>
+
+        <div class="lista-amigos">
+            <h3>Lista de Amigos <span class="contador" id="contador">0</span></h3>
+            <ul id="listaAmigos">
+                <div class="empty-state">Nenhum amigo adicionado ainda...</div>
+            </ul>
+        </div>
+
+        <div>
+            <button class="btn btn-sortear" onclick="sortearAmigo()">
+                🎲 Sortear Amigo
+            </button>
+            <button class="btn" onclick="limparLista()">
+                🗑️ Limpar Lista
+            </button>
+        </div>
+
+        <div class="resultado">
+            <div id="resultado">Adicione pelo menos 2 amigos para realizar o sorteio!</div>
+        </div>
+    </div>
+
+    <script>
+        // Array para armazenar os nomes dos amigos
+        let amigos = [];
+
+        /**
+         * Função para adicionar um amigo à lista
+         * Valida a entrada e atualiza a interface
+         */
+        function adicionarAmigo() {
+            // Capturar o valor do campo de entrada
+            const nomeInput = document.getElementById('nomeAmigo');
+            const nome = nomeInput.value.trim();
+
+            // Validar a entrada
+            if (nome === '') {
+                alert('Por favor, insira um nome.');
+                nomeInput.focus();
+                return;
+            }
+
+            // Verificar se o nome já existe na lista
+            if (amigos.includes(nome)) {
+                alert('Este amigo já está na lista!');
+                nomeInput.focus();
+                return;
+            }
+
+            // Atualizar o array de amigos
+            amigos.push(nome);
+
+            // Limpar o campo de entrada
+            nomeInput.value = '';
+            nomeInput.focus();
+
+            // Atualizar a lista na tela
+            atualizarListaAmigos();
+
+            // Atualizar mensagem de resultado
+            atualizarMensagemResultado();
+
+            // Adicionar efeito visual
+            console.log(`Amigo "${nome}" adicionado! Total: ${amigos.length}`);
+        }
+
+        /**
+         * Função para atualizar a lista de amigos na interface
+         * Percorre o array e cria elementos HTML para cada amigo
+         */
+        function atualizarListaAmigos() {
+            // Obter o elemento da lista
+            const lista = document.getElementById('listaAmigos');
+            const contador = document.getElementById('contador');
+
+            // Limpar a lista existente
+            lista.innerHTML = '';
+
+            // Atualizar contador
+            contador.textContent = amigos.length;
+
+            // Verificar se a lista está vazia
+            if (amigos.length === 0) {
+                lista.innerHTML = '<div class="empty-state">Nenhum amigo adicionado ainda...</div>';
+                return;
+            }
+
+            // Percorrer o array e criar elementos de lista
+            for (let i = 0; i < amigos.length; i++) {
+                const li = document.createElement('li');
+                li.innerHTML = `
+                    <span>${amigos[i]}</span>
+                    <button class="btn-remove" onclick="removerAmigo(${i})" title="Remover ${amigos[i]}">
+                        ✕
+                    </button>
+                `;
+                lista.appendChild(li);
+            }
+        }
+
+        /**
+         * Função para remover um amigo da lista
+         * @param {number} indice - Índice do amigo a ser removido
+         */
+        function removerAmigo(indice) {
+            const nomeRemovido = amigos[indice];
+            
+            if (confirm(`Tem certeza que deseja remover "${nomeRemovido}" da lista?`)) {
+                amigos.splice(indice, 1);
+                atualizarListaAmigos();
+                atualizarMensagemResultado();
+                console.log(`Amigo "${nomeRemovido}" removido! Total: ${amigos.length}`);
+            }
+        }
+
+        /**
+         * Função para sortear um amigo aleatoriamente
+         * Seleciona um nome da lista de forma aleatória
+         */
+        function sortearAmigo() {
+            // Verificar se há amigos suficientes na lista
+            if (amigos.length < 2) {
+                alert('Adicione pelo menos 2 amigos para realizar o sorteio!');
+                return;
+            }
+
+            // Gerar índice aleatório
+            const indiceAleatorio = Math.floor(Math.random() * amigos.length);
+            const amigoSorteado = amigos[indiceAleatorio];
+
+            // Exibir o resultado
+            const resultado = document.getElementById('resultado');
+            resultado.innerHTML = `
+                🎉 O amigo secreto sorteado foi: <br>
+                <strong style="font-size: 24px; color: #d63384;">${amigoSorteado}</strong>
+            `;
+
+            // Adicionar efeito visual ao resultado
+            resultado.parentElement.style.background = 'linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%)';
+            resultado.parentElement.style.border = '2px solid #ff6b6b';
+
+            console.log(`Amigo sorteado: ${amigoSorteado}`);
+        }
+
+        /**
+         * Função para limpar toda a lista de amigos
+         */
+        function limparLista() {
+            if (amigos.length === 0) {
+                alert('A lista já está vazia!');
+                return;
+            }
+
+            if (confirm(`Tem certeza que deseja remover todos os ${amigos.length} amigos da lista?`)) {
+                amigos = [];
+                atualizarListaAmigos();
+                atualizarMensagemResultado();
+                console.log('Lista de amigos limpa!');
+            }
+        }
+
+        /**
+         * Função para atualizar a mensagem de resultado
+         */
+        function atualizarMensagemResultado() {
+            const resultado = document.getElementById('resultado');
+            const resultadoContainer = resultado.parentElement;
+            
+            if (amigos.length < 2) {
+                resultado.textContent = 'Adicione pelo menos 2 amigos para realizar o sorteio!';
+                resultadoContainer.style.background = 'linear-gradient(135deg, #a8edea 0%, #fed6e3 100%)';
+                resultadoContainer.style.border = '2px solid #d1ecf1';
+            }
+        }
+
+        // Adicionar evento para tecla Enter no campo de input
+        document.getElementById('nomeAmigo').addEventListener('keypress', function(event) {
+            if (event.key === 'Enter') {
+                adicionarAmigo();
+            }
+        });
+
+        // Focar no campo de input quando a página carregar
+        window.addEventListener('load', function() {
+            document.getElementById('nomeAmigo').focus();
+        });
+
+        // Função para demonstração (dados de exemplo)
+        function adicionarExemplos() {
+            const exemplos = ['Ana', 'Carlos', 'Maria', 'João', 'Sofia'];
+            exemplos.forEach(nome => {
+                if (!amigos.includes(nome)) {
+                    amigos.push(nome);
+                }
+            });
+            atualizarListaAmigos();
+            atualizarMensagemResultado();
+        }
+
+        // Descomentar a linha abaixo para adicionar exemplos automaticamente
+        // adicionarExemplos();
+    </script>
+</body>
+</html>
